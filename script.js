@@ -3,19 +3,27 @@ const email = document.getElementById('email');
 const senha = document.getElementById('senha');
 const msg   = document.getElementById('msg');
 
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
+let supabase = null;
 
-  // Busca as credenciais públicas do Supabase na sua API
+async function getSupabase() {
+  if (supabase) return supabase;
+
   const resposta = await fetch('/api/config');
   const { url, key } = await resposta.json();
 
-  const supabase = window.supabase.createClient(url, key);
+  supabase = window.supabase.createClient(url, key);
+  return supabase;
+}
 
-  const { error } = await supabase.auth.signInWithPassword({
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const client = await getSupabase();
+
+  const { error } = await client.auth.signInWithPassword({
     email: email.value.trim(),
     password: senha.value,
   });
 
-  msg.textContent = error ? 'Erro no login.' : 'Login deu certo!';
+  msg.textContent = error ? 'E-mail ou senha inválidos.';
 });
