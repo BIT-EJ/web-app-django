@@ -1,15 +1,21 @@
-const msg = document.getElementById('msg');
+const form  = document.getElementById('form');
+const email = document.getElementById('email');
+const senha = document.getElementById('senha');
+const msg   = document.getElementById('msg');
 
-document.getElementById('f').onsubmit = async e => {
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const { url, key } = await (await fetch('/api/config')).json();
+
+  // Busca as credenciais públicas do Supabase na sua API
+  const resposta = await fetch('/api/config');
+  const { url, key } = await resposta.json();
+
   const supabase = window.supabase.createClient(url, key);
 
   const { error } = await supabase.auth.signInWithPassword({
     email: email.value.trim(),
-    password: senha.value
+    password: senha.value,
   });
 
   msg.textContent = error ? 'Erro no login.' : 'Login deu certo!';
-  msg.style.color = error ? '#ff5c5c' : '#2ecc71';
-};
+});
