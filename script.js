@@ -3,16 +3,16 @@ const email = document.getElementById('email');
 const senha = document.getElementById('senha');
 const msg   = document.getElementById('msg');
 
-let supabase = null;
+let supabaseClient = null;
 
 async function getSupabase() {
-  if (supabase) return supabase;
+  if (supabaseClient) return supabaseClient;
 
   const resposta = await fetch('/api/config');
   const { url, key } = await resposta.json();
 
-  supabase = window.supabase.createClient(url, key);
-  return supabase;
+  supabaseClient = window.supabase.createClient(url, key);
+  return supabaseClient;
 }
 
 form.addEventListener('submit', async (e) => {
