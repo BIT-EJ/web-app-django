@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin - Levantamentos</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <main>
+    <div>
+      <p>Usuário logado agora: <span id="email-logado"></span></p>
+      <button type="button" id="voltar">Voltar</button>
+    </div>
+    <hr>
+    <div>
+      <h1>Admin - Levantamentos</h1>
+    </div>
+    <hr>
+    <div id="lista"></div>
+  </main>
+
+  <script type="module">
+    import { exigirLogin } from '/js/supabase.js';
+
+    const { client } = await exigirLogin('admin');
+    const lista = document.getElementById('lista');
+
+    document.getElementById('voltar').addEventListener('click', () => { location.href = '/pages/admin.html'; });
+
+    const formatar = (data) => (data ? new Date(data).toLocaleString('pt-BR') : '-');
+
+    function linhaTabela(valores, tag) {
+      const tr = document.createElement('tr');
+      for (const valor of valores) {
+        const celula = document.createElement(tag);
+        celula.textContent = valor ?? '-';
+        tr.append(celula);
+      }
+      return tr;
+    }
+
+    const { data, error } = await client
+      .from('levantamentos')
+      .select('*, levantamento_itens(*)')
+      .order('criado_em', { ascending: false });
+
+    if (error) {
+      lista.textContent = 'Erro ao carregar os levantamentos.';
+    } else if (!data.length) {
+      lista.textContent = 'Nenhum levantamento registrado.';
+    } else {
+      for (const lev of data) {
+        const secao = document.createElement('section');
+
+        const titulo = document.createElement('h2');
+        titulo.textContent = lev.sala;
+
+        const info = document.createElement('p');
+        info.textContent = `Usuário: ${lev.usuario_email} | Situação: ${lev.status === 'finalizado' ? 'Finalizado' : 'Em andamento'} | Iniciado: ${formatar(lev.criado_em)} | Finalizado: ${formatar(lev.finalizado_em)}`;
+
+        const tabela = document.createElement('table');
+        const cabecalho = document.createElement('thead');
+        cabecalho.append(linhaTabela(['Código', 'Bem', 'Situação', 'Descrição', 'Sala de origem', 'Divergente'], 'th'));
+        const corpo = document.createElement('tbody');
+
+        const itens = [...lev.levantamento_itens].sort((a, b) => a.criado_em.localeCompare(b.criado_em));
+        for (const i of itens) {
+          corpo.append(linhaTabela([i.codigo_bem, i.nome_bem, i.situacao, i.descricao, i.sala_origem, i.divergente ? 'Sim' : 'Não'], 'td'));
+        }
+
+        tabela.append(cabecalho, corpo);
+        secao.append(titulo, info, tabela, document.createElement('hr'));
+        lista.append(secao);
+      }
+    }
+  </script>
+</body>
+</html>

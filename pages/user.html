@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>User - Painel</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <main>
+    <div>
+      <p>Usuário logado agora: <span id="email-logado"></span></p>
+      <button type="button" id="sair">Sair</button>
+    </div>
+    <hr>
+    <div>
+      <h1>User - Painel</h1>
+    </div>
+    <hr>
+    <section id="secao-salas">
+      <div>
+        <h1>Escolha a sala</h1>
+      </div>
+      <form id="form-busca">
+        <input id="busca" type="search" enterkeyhint="go" placeholder="Pesquisar sala" autocomplete="off">
+      </form>
+      <div id="lista-salas"></div>
+    </section>
+    <section id="secao-levantamento" hidden>
+      <div>
+        <h1 id="titulo-sala"></h1>
+        <button type="button" id="voltar-salas">Salas</button>
+      </div>
+      <div id="lista-bens"></div>
+      <select id="situacao">
+        <option value="">Situação do bem</option>
+        <option>Localizado/regular</option>
+        <option>Etiqueta ilegível/ausente</option>
+        <option>Possível inservibilidade</option>
+        <option>Outro</option>
+      </select>
+      <form id="form-item">
+        <label>
+          Descrição
+          <span>
+            <input id="descricao" maxlength="200" placeholder="Descreva a situação*" autocomplete="off">
+          </span>
+        </label>
+        <div>
+          <span>
+            <input id="codigo" inputmode="numeric" maxlength="15" placeholder="Código do bem*" aria-label="Código do bem" autocomplete="off">
+          </span>
+          <button type="submit">Enviar</button>
+        </div>
+      </form>
+      <p id="aviso" hidden></p>
+      <button type="button" id="finalizar">Finalizar levantamento</button>
+    </section>
+  </main>
+  <dialog id="dialogo">
+    <p>Levantamento finalizado.<br>Os dados com divergência foram enviados para o administrador.</p>
+    <form method="dialog">
+      <button>OK</button>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import { exigirLogin, sair, listarSalas } from '/js/supabase.js';
+
+    const COL_NOME = 'descricao';
+
+    const { client, user, perfil } = await exigirLogin('user');
+
+    const $ = (id) => document.getElementById(id);
+    const secaoSalas = $('secao-salas');
+    const secaoLev = $('secao-levantamento');
+    const listaSalas = $('lista-salas');
+    const listaBens = $('lista-bens');
+    const tituloSala = $('titulo-sala');
+    const busca = $('busca');
+    const situacao = $('situacao');
+    const descricao = $('descricao');
+    const codigo = $('codigo');
+    const aviso = $('aviso');
+    const dialogo = $('dialogo');
+
+    let salas = [];
+    let levantamento = null;
+    let bens = [];
+    let itens = [];
+
+    function mostrarAviso(texto) {
+      aviso.textContent = texto;
+      aviso.hidden = !texto;
+    }
+
+    function renderSalas() {
+      const filtro = busca.value.trim().toLowerCase();
+      listaSalas.replaceChildren();
+      for (const sala of salas.filter((s) => s.toLowerCase().includes(filtro))) {
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.textContent = sala;
+        botao.addEventListener('click', () => abrirSala(sala));
+        listaSalas.append(botao);
+      }
+    }
+
+    function linha(nome, plaqueta, extras) {
+      const div = document.createElement('div');
+      const span = document.createElement('span');
+      span.textContent = nome || '(sem descrição)';
+      const small = document.createElement('small');
+      small.textContent = ` #${plaqueta}`;
+      div.append(span, small);
+      for (const texto of extras) {
+        const p = document.createElement('p');
+        p.textContent = texto;
+        div.append(p);
+      }
+      return div;
+    }
+
+    function renderBens() {
+      listaBens.replaceChildren();
+      const registrados = new Map(itens.map((i) => [i.codigo_bem, i]));
+
+      for (const bem of bens) {
+        const cod = String(bem.numero_plaqueta);
+        const reg = registrados.get(cod);
+        const extras = reg ? [`Registrado: ${reg.situacao} - ${reg.descricao}`] : [];
+        listaBens.append(linha(bem[COL_NOME], cod, extras));
+        registrados.delete(cod);
+      }
+
+      for (const item of registrados.values()) {
+        const origem = item.sala_origem
+          ? `Bem encontrado nesta sala (pertence à ${item.sala_origem}).`
+          : 'Bem encontrado nesta sala (código não cadastrado).';
+        listaBens.append(linha(item.nome_bem, item.codigo_bem, [origem, `Registrado: ${item.situacao} - ${item.descricao}`]));
+      }
+    }
+
+    async function abrirSala(sala) {
+      const existente = await client
+        .from('levantamentos')
+        .select('*')
+        .eq('usuario_id', user.id)
+        .eq('sala', sala)
+        .eq('status', 'em_andamento')
+        .maybeSingle();
+
+      if (existente.error) return alert('Erro ao abrir o levantamento.');
+
+      let lev = existente.data;
+      if (!lev) {
+        const novo = await client
+          .from('levantamentos')
+          .insert({ usuario_id: user.id, usuario_email: perfil.email, sala })
+          .select()
+          .single();
+        if (novo.error) return alert('Erro ao criar o levantamento.');
+        lev = novo.data;
+      }
+
+      const rb = await client
+        .from('bens_moveis')
+        .select(`numero_plaqueta, ${COL_NOME}, unidade`)
+        .eq('unidade', sala);
+      const ri = await client
+        .from('levantamento_itens')
+        .select('*')
+        .eq('levantamento_id', lev.id)
+        .order('criado_em');
+
+      if (rb.error || ri.error) return alert('Erro ao carregar os bens da sala.');
+
+      levantamento = lev;
+      bens = rb.data;
+      itens = ri.data;
+      tituloSala.textContent = sala;
+      mostrarAviso('');
+      secaoSalas.hidden = true;
+      secaoLev.hidden = false;
+      renderBens();
+    }
+
+    function voltarParaSalas() {
+      levantamento = null;
+      bens = [];
+      itens = [];
+      secaoLev.hidden = true;
+      secaoSalas.hidden = false;
+    }
+
+    $('form-busca').addEventListener('submit', (e) => e.preventDefault());
+    busca.addEventListener('input', renderSalas);
+    $('sair').addEventListener('click', sair);
+    $('voltar-salas').addEventListener('click', voltarParaSalas);
+    dialogo.addEventListener('close', voltarParaSalas);
+
+    $('form-item').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const cod = codigo.value.trim();
+      const desc = descricao.value.trim();
+
+      if (!situacao.value || !desc || !cod) {
+        mostrarAviso('Preencha os campos obrigatórios para enviar.');
+        return;
+      }
+      mostrarAviso('');
+
+      const consulta = await client
+        .from('bens_moveis')
+        .select(`numero_plaqueta, ${COL_NOME}, unidade`)
+        .eq('numero_plaqueta', cod)
+        .limit(1)
+        .maybeSingle();
+
+      if (consulta.error) {
+        mostrarAviso('Código do bem inválido.');
+        return;
+      }
+
+      const bem = consulta.data;
+      const registro = {
+        levantamento_id: levantamento.id,
+        codigo_bem: bem ? String(bem.numero_plaqueta) : cod,
+        nome_bem: bem ? bem[COL_NOME] : null,
+        sala_origem: bem ? bem.unidade : null,
+        situacao: situacao.value,
+        descricao: desc,
+        divergente: !bem || bem.unidade !== levantamento.sala || situacao.value !== 'Localizado/regular',
+      };
+
+      const { data, error } = await client.from('levantamento_itens').insert(registro).select().single();
+
+      if (error) {
+        mostrarAviso(error.code === '23505' ? 'Este bem já foi registrado neste levantamento.' : 'Erro ao enviar o registro.');
+        return;
+      }
+
+      itens.push(data);
+      renderBens();
+      codigo.value = '';
+      descricao.value = '';
+      situacao.value = '';
+    });
+
+    $('finalizar').addEventListener('click', async () => {
+      const { error } = await client
+        .from('levantamentos')
+        .update({ status: 'finalizado', finalizado_em: new Date().toISOString() })
+        .eq('id', levantamento.id);
+
+      if (error) {
+        mostrarAviso('Erro ao finalizar o levantamento.');
+        return;
+      }
+      dialogo.showModal();
+    });
+
+    try {
+      const todas = await listarSalas(client);
+      salas = todas.filter((s) => perfil.salas.includes(s));
+      if (!salas.length) listaSalas.textContent = 'Nenhuma sala liberada para este usuário.';
+      else renderSalas();
+    } catch (e) {
+      listaSalas.textContent = 'Erro ao carregar as salas.';
+    }
+  </script>
+</body>
+</html>

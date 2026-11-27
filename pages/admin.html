@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin - Painel</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <main>
+    <div>
+      <p>Usuário logado agora: <span id="email-logado"></span></p>
+      <button type="button" id="sair">Sair</button>
+    </div>
+    <hr>
+    <div>
+      <h1>Admin - Painel</h1>
+    </div>
+    <hr>
+    <div>
+      <h2>Usuários</h2>
+      <div id="lista"></div>
+    </div>
+    <button type="button" id="criar">Criar usuário</button>
+    <hr>
+    <button type="button" id="levantamentos">Levantamentos</button>
+  </main>
+
+  <script type="module">
+    import { exigirLogin, sair, chamarApi } from '/js/supabase.js';
+
+    const { client } = await exigirLogin('admin');
+    const lista = document.getElementById('lista');
+
+    async function carregar() {
+      const { data, error } = await client.from('usuarios').select('*').order('email');
+      lista.replaceChildren();
+
+      if (error) {
+        lista.textContent = 'Erro ao carregar usuários.';
+        return;
+      }
+
+      for (const u of data) {
+        const linha = document.createElement('div');
+        const nome = document.createElement('span');
+        nome.textContent = u.email + ' ';
+        linha.append(nome);
+
+        if (u.isAdmin) {
+          const marca = document.createElement('small');
+          marca.textContent = '(Admin)';
+          nome.append(marca);
+        } else {
+          const excluir = document.createElement('button');
+          excluir.type = 'button';
+          excluir.title = 'Excluir';
+          excluir.textContent = 'X';
+          excluir.addEventListener('click', async () => {
+            if (!confirm(`Excluir o usuário ${u.email}?`)) return;
+            try {
+              await chamarApi('/api/delete-user', { id: u.id });
+              await carregar();
+            } catch (e) {
+              alert(e.message);
+            }
+          });
+          linha.append(excluir);
+        }
+
+        lista.append(linha);
+      }
+    }
+
+    document.getElementById('sair').addEventListener('click', sair);
+    document.getElementById('criar').addEventListener('click', () => { location.href = '/pages/create-user.html'; });
+    document.getElementById('levantamentos').addEventListener('click', () => { location.href = '/pages/access-levantamento.html'; });
+
+    await carregar();
+  </script>
+</body>
+</html>
