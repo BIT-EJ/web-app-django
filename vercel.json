@@ -3,6 +3,22 @@
     {
       "source": "/favicon.ico",
       "destination": "/favicon.svg"
+    },
+    {
+      "source": "/user",
+      "destination": "/pages/user.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/pages/admin.html"
+    },
+    {
+      "source": "/create-user",
+      "destination": "/pages/create-user.html"
+    },
+    {
+      "source": "/access-levantamento",
+      "destination": "/pages/access-levantamento.html"
     }
   ]
 }
