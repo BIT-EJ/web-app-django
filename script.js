@@ -25,5 +25,5 @@ form.addEventListener('submit', async (e) => {
     password: senha.value,
   });
 
-  msg.textContent = error ? 'E-mail ou senha inválidos.';
+  msg.textContent = error ? 'E-mail ou senha inválidos.' : '';
 });
