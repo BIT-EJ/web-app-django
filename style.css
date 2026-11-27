@@ -1,0 +1,5 @@
+body{background:#0e0e10;color:#e8e8ea;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0}
+form{display:flex;flex-direction:column;gap:10px;width:300px}
+input,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #2a2a30;background:#18181b;color:inherit}
+button{background:#e8e8ea;color:#0e0e10;font-weight:600;cursor:pointer}
+#msg{text-align:center;min-height:1.2em}
