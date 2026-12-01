@@ -5,8 +5,8 @@
       "destination": "/favicon.svg"
     },
     {
-      "source": "/page([a-z0-9-]+)",
-      "destination": "/pages/$1.html"
+      "source": "/pages/([a-z0-9-]+)",
+      "destination": "/$1.html"
     }
   ]
 }
