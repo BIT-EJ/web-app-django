@@ -9,7 +9,8 @@
 </head>
 <body class="p-user">
   <header class="barra">
-    <h1>Início</h1>
+    <button type="button" id="voltar" class="voltar" aria-label="Voltar" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h1 id="titulo">Início</h1>
     <details class="conta">
       <summary aria-label="Conta"></summary>
       <div>
@@ -29,10 +30,6 @@
       <div id="lista-salas"></div>
     </section>
     <section id="secao-levantamento" hidden>
-      <div>
-        <h2 id="titulo-sala"></h2>
-        <button type="button" id="voltar-salas">Salas</button>
-      </div>
       <div id="lista-bens"></div>
       <select id="situacao">
         <option value="">Situação do bem</option>
@@ -78,7 +75,8 @@
     const secaoLev = $('secao-levantamento');
     const listaSalas = $('lista-salas');
     const listaBens = $('lista-bens');
-    const tituloSala = $('titulo-sala');
+    const titulo = $('titulo');
+    const voltar = $('voltar');
     const busca = $('busca');
     const situacao = $('situacao');
     const descricao = $('descricao');
@@ -180,7 +178,8 @@
       levantamento = lev;
       bens = rb.data;
       itens = ri.data;
-      tituloSala.textContent = sala;
+      titulo.textContent = sala;
+      voltar.hidden = false;
       mostrarAviso('');
       secaoSalas.hidden = true;
       secaoLev.hidden = false;
@@ -193,12 +192,14 @@
       itens = [];
       secaoLev.hidden = true;
       secaoSalas.hidden = false;
+      titulo.textContent = 'Início';
+      voltar.hidden = true;
     }
 
     $('form-busca').addEventListener('submit', (e) => e.preventDefault());
     busca.addEventListener('input', renderSalas);
     $('sair').addEventListener('click', sair);
-    $('voltar-salas').addEventListener('click', voltarParaSalas);
+    voltar.addEventListener('click', voltarParaSalas);
     dialogo.addEventListener('close', voltarParaSalas);
 
     $('form-item').addEventListener('submit', async (e) => {

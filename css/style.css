@@ -154,6 +154,7 @@ body:has(.barra) { padding-top: 0; }
   overflow-wrap: anywhere;
 }
 .p-admin #lista button { padding: 4px 11px; color: var(--perigo); }
+.p-admin #lista button:hover { border-color: var(--perigo); }
 
 /* ===== Criar usuário ===== */
 table { border-collapse: collapse; }
@@ -170,9 +171,8 @@ table { border-collapse: collapse; }
 #lista-lev th { color: var(--suave); font-weight: 500; white-space: nowrap; }
 
 /* ===== Painel do usuário ===== */
-#secao-salas h2, #titulo-sala { margin: 0; font-size: 1.3rem; letter-spacing: -.01em; }
+#secao-salas h2 { margin: 0; font-size: 1.3rem; letter-spacing: -.01em; }
 #secao-salas, #secao-levantamento, #form-item { display: flex; flex-direction: column; gap: 14px; }
-#secao-levantamento > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 #lista-salas { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
 #lista-salas button { padding: 16px; background: var(--painel); }
 #lista-bens > div { padding: 12px 14px; }
