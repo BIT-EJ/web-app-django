@@ -49,7 +49,7 @@ button {
   color: var(--texto);
   cursor: pointer;
 }
-button:hover { border-color: var(--suave); background: var(--painel); }
+button:hover { border-color: var(--primaria); background: var(--painel); }
 button:disabled { opacity: .5; cursor: wait; }
 :focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
 button[type="submit"], #criar, #salvar, dialog button {
@@ -83,6 +83,7 @@ body:has(.barra) { padding-top: 0; }
 }
 .barra h1 { font-size: 1.1rem; }
 .barra .voltar { display: grid; place-items: center; width: 36px; height: 36px; margin-left: -8px; padding: 0; border-color: transparent; border-radius: 50%; }
+.barra .voltar:hover { border-color: transparent; }
 
 /* ===== Conta ===== */
 .conta { position: relative; margin-left: auto; }
@@ -153,7 +154,6 @@ body:has(.barra) { padding-top: 0; }
   overflow-wrap: anywhere;
 }
 .p-admin #lista button { padding: 4px 11px; color: var(--perigo); }
-.p-admin #lista button:hover { border-color: var(--perigo); }
 
 /* ===== Criar usuário ===== */
 table { border-collapse: collapse; }
@@ -175,7 +175,6 @@ table { border-collapse: collapse; }
 #secao-levantamento > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 #lista-salas { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
 #lista-salas button { padding: 16px; background: var(--painel); }
-#lista-salas button:hover { border-color: var(--primaria); }
 #lista-bens > div { padding: 12px 14px; }
 #lista-bens small {
   display: inline-block;
