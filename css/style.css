@@ -93,7 +93,7 @@ body:has(.barra) { padding-top: 0; }
   place-items: center;
   list-style: none;
   border-radius: 50%;
-  border: 1px solid var(--linha);
+  border: 0;
   background: var(--primaria);
   color: #fff;
   font-weight: 600;
@@ -101,7 +101,7 @@ body:has(.barra) { padding-top: 0; }
   user-select: none;
 }
 .conta summary::-webkit-details-marker { display: none; }
-.conta summary:hover, .conta[open] summary { border-color: var(--primaria); }
+.conta summary:hover { filter: brightness(1.12); }
 .conta > div {
   position: absolute;
   top: calc(100% + 8px);
