@@ -9,7 +9,8 @@
 </head>
 <body class="p-admin">
   <header class="barra">
-    <h1>Painel</h1>
+    <button type="button" id="voltar" class="voltar" aria-label="Voltar" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h1 id="titulo">Painel</h1>
     <details class="conta">
       <summary aria-label="Conta"></summary>
       <div>
@@ -19,16 +20,32 @@
     </details>
   </header>
   <main>
-    <div>
-      <h2>Usuários</h2>
-      <div id="lista"></div>
-    </div>
-    <button type="button" id="criar">Criar usuário</button>
-    <button type="button" id="levantamentos">Levantamentos</button>
+    <section id="secao-painel">
+      <div>
+        <h2>Usuários</h2>
+        <div id="lista"></div>
+      </div>
+      <button type="button" id="criar">Criar usuário</button>
+      <button type="button" id="levantamentos">Levantamentos</button>
+    </section>
+
+    <section id="secao-criar" hidden>
+      <input id="email" type="email" placeholder="E-mail" autocomplete="off">
+      <input id="senha" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="off">
+      <table>
+        <tbody id="salas"></tbody>
+      </table>
+      <p id="aviso" hidden></p>
+      <button type="button" id="salvar">Criar usuário</button>
+    </section>
+
+    <section id="secao-lev" hidden>
+      <div id="lista-lev"></div>
+    </section>
   </main>
 
   <script type="module">
-    import { exigirLogin, sair, chamarApi } from '/js/supabase.js';
+    import { exigirLogin, sair, chamarApi, listarSalas } from '/js/supabase.js';
 
     const { client } = await exigirLogin('admin');
     const lista = document.getElementById('lista');
@@ -74,8 +91,143 @@
     }
 
     document.getElementById('sair').addEventListener('click', sair);
-    document.getElementById('criar').addEventListener('click', () => { location.href = '/pages/create-user.html'; });
-    document.getElementById('levantamentos').addEventListener('click', () => { location.href = '/pages/access-levantamento.html'; });
+    const email = document.getElementById('email');
+    const senha = document.getElementById('senha');
+    const corpo = document.getElementById('salas');
+    const aviso = document.getElementById('aviso');
+    const botao = document.getElementById('salvar');
+
+    function mostrar(texto) {
+      aviso.textContent = texto;
+      aviso.hidden = !texto;
+    }
+
+    const listaLev = document.getElementById('lista-lev');
+
+    async function carregarSalas() {
+      try {
+        const nomes = await listarSalas(client);
+        corpo.replaceChildren();
+        for (const sala of nomes) {
+          const tr = document.createElement('tr');
+          const tdCheck = document.createElement('td');
+          const check = document.createElement('input');
+          check.type = 'checkbox';
+          check.value = sala;
+          tdCheck.append(check);
+          const tdNome = document.createElement('td');
+          tdNome.textContent = sala;
+          tr.append(tdCheck, tdNome);
+          corpo.append(tr);
+        }
+      } catch (e) {
+        mostrar('Erro ao carregar as salas.');
+      }
+    }
+
+    const formatar = (data) => (data ? new Date(data).toLocaleString('pt-BR') : '-');
+
+    function linhaTabela(valores, tag) {
+      const tr = document.createElement('tr');
+      for (const valor of valores) {
+        const celula = document.createElement(tag);
+        celula.textContent = valor ?? '-';
+        tr.append(celula);
+      }
+      return tr;
+    }
+
+    async function carregarLevantamentos() {
+      const { data, error } = await client
+        .from('levantamentos')
+        .select('*, levantamento_itens(*)')
+        .order('criado_em', { ascending: false });
+
+      listaLev.replaceChildren();
+
+      if (error) {
+        listaLev.textContent = 'Erro ao carregar os levantamentos.';
+      } else if (!data.length) {
+        listaLev.textContent = 'Nenhum levantamento registrado.';
+      } else {
+        for (const lev of data) {
+          const secao = document.createElement('section');
+
+          const titulo = document.createElement('h2');
+          titulo.textContent = lev.sala;
+
+          const info = document.createElement('p');
+          info.textContent = `Usuário: ${lev.usuario_email} | Situação: ${lev.status === 'finalizado' ? 'Finalizado' : 'Em andamento'} | Iniciado: ${formatar(lev.criado_em)} | Finalizado: ${formatar(lev.finalizado_em)}`;
+
+          const tabela = document.createElement('table');
+          const cabecalho = document.createElement('thead');
+          cabecalho.append(linhaTabela(['Código', 'Bem', 'Situação', 'Descrição', 'Sala de origem', 'Divergente'], 'th'));
+          const corpo = document.createElement('tbody');
+
+          const itens = [...lev.levantamento_itens].sort((a, b) => a.criado_em.localeCompare(b.criado_em));
+          for (const i of itens) {
+            corpo.append(linhaTabela([i.codigo_bem, i.nome_bem, i.situacao, i.descricao, i.sala_origem, i.divergente ? 'Sim' : 'Não'], 'td'));
+          }
+
+          tabela.append(cabecalho, corpo);
+          secao.append(titulo, info, tabela);
+          listaLev.append(secao);
+        }
+      }
+    }
+
+    botao.addEventListener('click', async () => {
+      const salas = [...corpo.querySelectorAll('input:checked')].map((i) => i.value);
+
+      if (!email.value.trim() || senha.value.length < 6) {
+        mostrar('Informe o e-mail e uma senha com no mínimo 6 caracteres.');
+        return;
+      }
+
+      mostrar('');
+      botao.disabled = true;
+
+      try {
+        await chamarApi('/api/create-user', { email: email.value.trim(), password: senha.value, salas });
+        await carregar();
+        abrir('painel');
+        botao.disabled = false;
+      } catch (e) {
+        mostrar(e.message);
+        botao.disabled = false;
+      }
+    });
+
+    const telas = {
+      painel: ['Painel', 'secao-painel'],
+      criar: ['Criar usuário', 'secao-criar'],
+      lev: ['Levantamentos', 'secao-lev'],
+    };
+
+    function abrir(tela) {
+      for (const [nome, [titulo, id]] of Object.entries(telas)) {
+        document.getElementById(id).hidden = nome !== tela;
+        if (nome === tela) document.getElementById('titulo').textContent = titulo;
+      }
+      document.getElementById('voltar').hidden = tela === 'painel';
+      document.body.classList.toggle('larga', tela === 'lev');
+      window.scrollTo(0, 0);
+    }
+
+    document.getElementById('voltar').addEventListener('click', () => abrir('painel'));
+    document.getElementById('criar').addEventListener('click', () => {
+      email.value = '';
+      senha.value = '';
+      mostrar('');
+      corpo.replaceChildren();
+      abrir('criar');
+      carregarSalas();
+    });
+    document.getElementById('levantamentos').addEventListener('click', () => {
+      listaLev.replaceChildren();
+      abrir('lev');
+      carregarLevantamentos();
+    });
 
     await carregar();
   </script>
