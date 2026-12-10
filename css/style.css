@@ -52,13 +52,18 @@ button {
 button:hover { border-color: var(--primaria); background: var(--painel); }
 button:disabled { opacity: .5; cursor: wait; }
 :focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
-button[type="submit"], #criar, #salvar, dialog button {
+/* Botões de ação: preenchidos de azul, sem borda visível */
+button[type="submit"], #salvar, #finalizar, #sair, dialog button {
   background: var(--primaria);
-  border-color: var(--primaria);
+  border-color: transparent;
   color: #fff;
   font-weight: 600;
 }
-button[type="submit"]:hover, #criar:hover, #salvar:hover, dialog button:hover { background: var(--primaria); filter: brightness(1.12); }
+button[type="submit"]:hover, #salvar:hover, #finalizar:hover, #sair:hover, dialog button:hover {
+  background: var(--primaria);
+  border-color: transparent;
+  filter: brightness(1.12);
+}
 
 /* ===== Layout ===== */
 main { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 20px; }
@@ -153,8 +158,8 @@ body:has(.barra) { padding-top: 0; }
   padding: 8px 8px 8px 14px;
   overflow-wrap: anywhere;
 }
-.p-admin #lista button { padding: 4px 11px; color: var(--perigo); }
-.p-admin #lista button:hover { border-color: var(--perigo); }
+.p-admin #lista button { padding: 4px 11px; background: var(--perigo); border-color: transparent; color: #fff; font-weight: 600; }
+.p-admin #lista button:hover { background: var(--perigo); border-color: transparent; filter: brightness(1.12); }
 
 /* ===== Criar usuário ===== */
 table { border-collapse: collapse; }
