@@ -1,0 +1,162 @@
+/* ===== Tokens ===== */
+:root {
+  color-scheme: dark;
+  --fundo: #101216;
+  --painel: #181b20;
+  --linha: #2a2f37;
+  --texto: #e8eaed;
+  --suave: #9aa1ab;
+  --destaque: #e0b25a;
+  --perigo: #f08080;
+  --raio: 8px;
+}
+
+/* ===== Base ===== */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 16px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h1 { margin: 0; font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; }
+h2 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 600; }
+p { margin: 0; }
+small { color: var(--suave); }
+hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--linha); }
+
+/* ===== Controles ===== */
+input, select, button { font: inherit; border-radius: var(--raio); }
+input:not([type="checkbox"]), select {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  color: var(--texto);
+}
+input::placeholder { color: var(--suave); }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--destaque); }
+button {
+  padding: 9px 16px;
+  background: transparent;
+  border: 1px solid var(--linha);
+  color: var(--texto);
+  cursor: pointer;
+}
+button:hover { border-color: var(--suave); background: var(--painel); }
+button:disabled { opacity: .5; cursor: wait; }
+:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+button[type="submit"], #criar, dialog button {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: #17130a;
+  font-weight: 600;
+}
+button[type="submit"]:hover, #criar:hover, dialog button:hover { background: #ecc476; }
+
+/* ===== Layout ===== */
+main { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 20px; }
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--suave);
+}
+#email-logado { color: var(--texto); overflow-wrap: anywhere; }
+#aviso, #msg { color: var(--perigo); text-align: center; }
+#msg:empty { display: none; }
+
+/* ===== Login ===== */
+.p-login { justify-content: center; gap: 12px; }
+#form {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+}
+#form input { background: var(--fundo); }
+
+/* ===== Listas ===== */
+.p-admin #lista > div, #lista-bens > div, #salas tr {
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+}
+.p-admin #lista, #lista-bens, #salas { display: flex; flex-direction: column; gap: 8px; }
+.p-admin #lista { margin-bottom: 4px; }
+.p-admin #lista > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 8px 8px 14px;
+  overflow-wrap: anywhere;
+}
+.p-admin #lista button { padding: 4px 11px; color: var(--perigo); }
+.p-admin #lista button:hover { border-color: var(--perigo); }
+
+/* ===== Criar usuário ===== */
+table { border-collapse: collapse; }
+#salas tr { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+
+/* ===== Levantamentos (admin) ===== */
+.p-lev main { max-width: 960px; }
+.p-lev #lista { display: flex; flex-direction: column; gap: 32px; }
+.p-lev section p { color: var(--suave); margin-bottom: 12px; }
+.p-lev section hr { display: none; }
+.p-lev table { display: block; overflow-x: auto; }
+.p-lev th, .p-lev td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--linha); }
+.p-lev th { color: var(--suave); font-weight: 500; white-space: nowrap; }
+
+/* ===== Painel do usuário ===== */
+#secao-salas, #secao-levantamento, #form-item { display: flex; flex-direction: column; gap: 14px; }
+#secao-levantamento > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#lista-salas { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+#lista-salas button { padding: 16px; background: var(--painel); }
+#lista-salas button:hover { border-color: var(--destaque); }
+#lista-bens > div { padding: 12px 14px; }
+#lista-bens small {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--destaque);
+  border-radius: 4px;
+  color: var(--destaque);
+  font-variant-numeric: tabular-nums;
+}
+#lista-bens p { margin-top: 4px; color: var(--suave); font-size: .9rem; }
+#form-item label, #form-item label span { display: block; }
+#form-item label span { margin-top: 6px; }
+#form-item > div { display: flex; gap: 8px; }
+#form-item > div span { flex: 1; min-width: 0; }
+
+/* ===== Diálogo ===== */
+dialog {
+  max-width: min(360px, 90vw);
+  padding: 24px;
+  background: var(--painel);
+  color: var(--texto);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  text-align: center;
+}
+dialog::backdrop { background: rgb(0 0 0 / .65); }
+dialog form { margin-top: 16px; }
+
+/* ===== 404 ===== */
+.p-404 { justify-content: center; }
