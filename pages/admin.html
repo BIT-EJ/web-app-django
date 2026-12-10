@@ -8,7 +8,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="p-admin">
-  <main>
+  <header class="barra">
+    <h1>Painel</h1>
     <details class="conta">
       <summary aria-label="Conta"></summary>
       <div>
@@ -16,16 +17,13 @@
         <button type="button" id="sair">Sair</button>
       </div>
     </details>
-    <div>
-      <h1>Admin - Painel</h1>
-    </div>
-    <hr>
+  </header>
+  <main>
     <div>
       <h2>Usuários</h2>
       <div id="lista"></div>
     </div>
     <button type="button" id="criar">Criar usuário</button>
-    <hr>
     <button type="button" id="levantamentos">Levantamentos</button>
   </main>
 

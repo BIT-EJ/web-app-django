@@ -8,20 +8,17 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="p-criar">
-  <main>
+  <header class="barra">
+    <button type="button" id="voltar" class="voltar" aria-label="Voltar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h1>Criar usuário</h1>
     <details class="conta">
       <summary aria-label="Conta"></summary>
       <div>
         <span id="email-logado"></span>
       </div>
     </details>
-    <div class="topo">
-      <button type="button" id="voltar">Voltar</button>
-    </div>
-    <div>
-      <h1>Admin - Criar usuário</h1>
-    </div>
-    <hr>
+  </header>
+  <main>
     <input id="email" type="email" placeholder="E-mail" autocomplete="off">
     <input id="senha" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="off">
     <table>

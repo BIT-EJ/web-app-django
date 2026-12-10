@@ -8,7 +8,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="p-user">
-  <main>
+  <header class="barra">
+    <h1>Painel</h1>
     <details class="conta">
       <summary aria-label="Conta"></summary>
       <div>
@@ -16,13 +17,11 @@
         <button type="button" id="sair">Sair</button>
       </div>
     </details>
-    <div>
-      <h1>User - Painel</h1>
-    </div>
-    <hr>
+  </header>
+  <main>
     <section id="secao-salas">
       <div>
-        <h1>Escolha a sala</h1>
+        <h2>Escolha a sala</h2>
       </div>
       <form id="form-busca">
         <input id="busca" type="search" enterkeyhint="go" placeholder="Pesquisar sala" autocomplete="off">
@@ -31,7 +30,7 @@
     </section>
     <section id="secao-levantamento" hidden>
       <div>
-        <h1 id="titulo-sala"></h1>
+        <h2 id="titulo-sala"></h2>
         <button type="button" id="voltar-salas">Salas</button>
       </div>
       <div id="lista-bens"></div>

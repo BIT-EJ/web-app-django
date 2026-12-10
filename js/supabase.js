@@ -43,7 +43,6 @@ function montarConta(email) {
   const conta = document.querySelector('.conta');
   const avatar = conta.querySelector('summary');
   avatar.textContent = email.charAt(0).toUpperCase();
-  avatar.title = email;
   document.addEventListener('click', (e) => {
     if (!conta.contains(e.target)) conta.open = false;
   });
