@@ -1,13 +1,12 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    {
-      "source": "/:slug",
-      "destination": "/pages/:slug.html"
-    },
     {
       "source": "/favicon.ico",
       "destination": "/favicon.svg"
+    },
+    {
+      "source": "/:slug([a-zA-Z0-9_-]+)",
+      "destination": "/pages/:slug.html"
     }
   ]
 }
