@@ -162,7 +162,7 @@ table { border-collapse: collapse; }
 
 /* ===== Levantamentos (admin) ===== */
 .larga main { max-width: 960px; }
-#secao-painel, #secao-criar { display: flex; flex-direction: column; gap: 20px; }
+#secao-painel, #secao-usuarios, #secao-criar { display: flex; flex-direction: column; gap: 20px; }
 #lista-lev { display: flex; flex-direction: column; gap: 32px; }
 #lista-lev section p { color: var(--suave); margin-bottom: 12px; }
 #lista-lev section hr { display: none; }

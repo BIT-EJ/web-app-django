@@ -21,12 +21,13 @@
   </header>
   <main>
     <section id="secao-painel">
-      <div>
-        <h2>Usuários</h2>
-        <div id="lista"></div>
-      </div>
-      <button type="button" id="criar">Criar usuário</button>
+      <button type="button" id="usuarios">Usuários</button>
       <button type="button" id="levantamentos">Levantamentos</button>
+    </section>
+
+    <section id="secao-usuarios" hidden>
+      <div id="lista"></div>
+      <button type="button" id="criar">Criar usuário</button>
     </section>
 
     <section id="secao-criar" hidden>
@@ -190,7 +191,7 @@
       try {
         await chamarApi('/api/create-user', { email: email.value.trim(), password: senha.value, salas });
         await carregar();
-        abrir('painel');
+        abrir('usuarios');
         botao.disabled = false;
       } catch (e) {
         mostrar(e.message);
@@ -198,13 +199,17 @@
       }
     });
 
+    // tela: [título, id da seção, tela anterior]
     const telas = {
-      painel: ['Início', 'secao-painel'],
-      criar: ['Criar usuário', 'secao-criar'],
-      lev: ['Levantamentos', 'secao-lev'],
+      painel: ['Início', 'secao-painel', null],
+      usuarios: ['Usuários', 'secao-usuarios', 'painel'],
+      criar: ['Criar usuário', 'secao-criar', 'usuarios'],
+      lev: ['Levantamentos', 'secao-lev', 'painel'],
     };
+    let telaAtual = 'painel';
 
     function abrir(tela) {
+      telaAtual = tela;
       for (const [nome, [titulo, id]] of Object.entries(telas)) {
         document.getElementById(id).hidden = nome !== tela;
         if (nome === tela) document.getElementById('titulo').textContent = titulo;
@@ -214,7 +219,12 @@
       window.scrollTo(0, 0);
     }
 
-    document.getElementById('voltar').addEventListener('click', () => abrir('painel'));
+    document.getElementById('voltar').addEventListener('click', () => abrir(telas[telaAtual][2]));
+    document.getElementById('usuarios').addEventListener('click', () => {
+      lista.replaceChildren();
+      abrir('usuarios');
+      carregar();
+    });
     document.getElementById('criar').addEventListener('click', () => {
       email.value = '';
       senha.value = '';
@@ -228,8 +238,6 @@
       abrir('lev');
       carregarLevantamentos();
     });
-
-    await carregar();
   </script>
 </body>
 </html>
