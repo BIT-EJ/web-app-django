@@ -35,7 +35,21 @@ export async function exigirLogin(papel) {
   }
 
   document.getElementById('email-logado').textContent = ctx.perfil.email;
+  montarConta(ctx.perfil.email);
   return { client: c, user: ctx.session.user, perfil: ctx.perfil };
+}
+
+function montarConta(email) {
+  const conta = document.querySelector('.conta');
+  const avatar = conta.querySelector('summary');
+  avatar.textContent = email.charAt(0).toUpperCase();
+  avatar.title = email;
+  document.addEventListener('click', (e) => {
+    if (!conta.contains(e.target)) conta.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') conta.open = false;
+  });
 }
 
 export async function sair() {

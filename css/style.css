@@ -71,9 +71,45 @@ main { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap
   gap: 8px;
   color: var(--suave);
 }
-#email-logado { color: var(--texto); overflow-wrap: anywhere; }
 #aviso, #msg { color: var(--perigo); text-align: center; }
 #msg:empty { display: none; }
+
+/* ===== Conta (canto superior direito) ===== */
+body:has(.conta) { padding-top: 72px; }
+.conta { position: fixed; top: 16px; right: 16px; z-index: 10; }
+.conta summary {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  list-style: none;
+  border-radius: 50%;
+  border: 1px solid var(--linha);
+  background: var(--painel);
+  color: var(--destaque);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.conta summary::-webkit-details-marker { display: none; }
+.conta summary:hover, .conta[open] summary { border-color: var(--destaque); }
+.conta > div {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  max-width: calc(100vw - 32px);
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / .45);
+}
+#email-logado { overflow-wrap: anywhere; font-size: .9rem; }
 
 /* ===== Login ===== */
 .p-login { justify-content: center; gap: 12px; }
